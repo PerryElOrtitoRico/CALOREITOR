@@ -37,7 +37,7 @@ Franco quiere registrar lo que come y compararlo contra un objetivo diario de ca
 - La fuente de verdad del último mes son los archivos de eventos (ver Sincronización); el estado se arma en memoria al abrir. Lo anterior queda como totales por día en SQLite (ver Historial).
 - Sin servidor obligatorio: la app funciona aunque server-franco esté caído.
 - Textos de la interfaz, comentarios y docs en español; identificadores pueden ir en inglés o español según el resto del ecosistema (mayormente español).
-- Proyecto nuevo en `~/Escritorio/Hobbies/programacion/Proyectos/ContadorCalorias/`. El nombre CALOREITOR es *decisión mía*, siguiendo el estilo `-EITOR`; Franco lo puede cambiar.
+- Proyecto nuevo en `~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/CALOREITOR/`. El nombre CALOREITOR es *decisión mía*, siguiendo el estilo `-EITOR`; Franco lo puede cambiar.
 
 ## Pantallas
 

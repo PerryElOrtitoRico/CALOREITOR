@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Raíz del proyecto: `~/Escritorio/Hobbies/programacion/Proyectos/ContadorCalorias/`. Paquete común `com.caloreitor.app`; escritorio `com.caloreitor.escritorio`; Android `com.caloreitor.app` (applicationId igual).
+- Raíz del proyecto: `~/Escritorio/Hobbies/programacion/Proyectos/FrancOS/CALOREITOR/`. Paquete común `com.caloreitor.app`; escritorio `com.caloreitor.escritorio`; Android `com.caloreitor.app` (applicationId igual).
 - El código común no usa nada posterior a Java 17 ni APIs de escritorio/Android (`java.awt`, `javax.swing`, `android.*`, `java.net.http`; `java.net.HttpURLConnection` sí). Records sí.
 - Textos de interfaz, comentarios y docs en español. Nombre visible: **CALOREITOR**.
 - Valores nutricionales siempre **por 100 g**: kcal, proteínas, carbohidratos, grasas (`double`). kcal por gramo de macro: 4 / 4 / 9.
