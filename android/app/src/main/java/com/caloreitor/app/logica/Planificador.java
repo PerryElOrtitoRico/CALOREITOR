@@ -54,6 +54,14 @@ public final class Planificador {
 		return guardar(new PlanSemanal(p.lunes(), p.objetivos(), l));
 	}
 
+	/** Cambia la comida planeada con el mismo id (por ejemplo, otros gramos), en el mismo lugar; sin items la saca. */
+	public PlanSemanal reemplazar(PlanSemanal p, Consumo c) {
+		if (c.items().isEmpty()) return quitar(p, c.id());
+		List<Consumo> l = new ArrayList<>(p.comidas());
+		l.replaceAll(x -> x.id().equals(c.id()) ? c : x);
+		return guardar(new PlanSemanal(p.lunes(), p.objetivos(), l));
+	}
+
 	public Macros planeado(PlanSemanal p, String fecha) {
 		Macros m = Macros.CERO;
 		for (Consumo c : p.comidas()) if (c.fecha().equals(fecha)) m = m.mas(c.macros());

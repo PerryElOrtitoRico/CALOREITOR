@@ -6,7 +6,7 @@ import com.caloreitor.app.modelo.Item;
 import com.caloreitor.app.modelo.Macros;
 import com.caloreitor.app.modelo.Objetivo;
 import com.caloreitor.app.modelo.TotalDia;
-import com.caloreitor.app.logica.Parseo;
+import com.caloreitor.app.logica.Formato;
 import com.caloreitor.escritorio.Sesion;
 import com.caloreitor.app.logica.Textos;
 import com.caloreitor.escritorio.tema.Colores;
@@ -36,7 +36,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 
-/** Las comidas de un día, navegable: agregar, editar gramos, borrar y repetir de otro día. */
+/** Las comidas de un día en tarjetas (estilo MyFitnessPal), navegable: agregar, clic en un alimento para cambiar gramos o borrarlo, y repetir de otro día. */
 public final class PestanaComidas extends JPanel {
 	private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM yyyy", Locale.forLanguageTag("es"));
 
@@ -120,76 +120,33 @@ public final class PestanaComidas extends JPanel {
 			List<Consumo> deEsta = consumos.stream().filter(c -> comida.equals(c.comida())).toList();
 			Macros total = Macros.CERO;
 			for (Consumo c : deEsta) total = total.mas(c.macros());
-			JButton agregar = new JButton("+ Agregar");
-			agregar.addActionListener(e -> BuscadorRapido.abrir(SwingUtilities.getWindowAncestor(this), sesion, dia, comida, alCambiar));
-			JPanel cab = new JPanel(new BorderLayout(8, 0));
-			JLabel nombre = new JLabel(comida + " — " + texto(total));
-			nombre.putClientProperty("FlatLaf.styleClass", "h3");
-			cab.add(nombre, BorderLayout.CENTER);
-			cab.add(agregar, BorderLayout.EAST);
-			cab.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Colores.de("borde")));
-			fila(cab, fila++);
-			for (Consumo c : deEsta) fila = dibujarConsumo(c, fila);
+			JPanel tarjeta = Tarjeta.nueva(comida, total);
+			for (Consumo c : deEsta) dibujarConsumo(tarjeta, c);
+			Tarjeta.pie(tarjeta).add(Tarjeta.accion("Agregar alimento", () -> BuscadorRapido.abrir(SwingUtilities.getWindowAncestor(this), sesion, dia, comida, alCambiar)));
+			fila(tarjeta, fila++);
 		}
 	}
 
-	private int dibujarConsumo(Consumo c, int fila) {
+	/** Clic en un alimento: cambiar gramos o borrarlo; clic en el nombre de la receta: borrarla entera. */
+	private void dibujarConsumo(JPanel tarjeta, Consumo c) {
 		if (c.recetaNombre() != null) {
-			JButton quitar = new JButton("✕");
-			quitar.setToolTipText("Borrar la receta entera");
-			quitar.addActionListener(e -> { if (sesion.mutar(this, () -> sesion.repo().borrarConsumo(c.id()))) alCambiar.run(); });
-			JPanel p = new JPanel(new BorderLayout(8, 0));
-			p.add(new JLabel("Receta: " + c.recetaNombre()), BorderLayout.CENTER);
-			p.add(quitar, BorderLayout.EAST);
-			fila(p, fila++);
-		}
-		for (int i = 0; i < c.items().size(); i++) fila(renglon(c, i), fila++);
-		return fila;
-	}
-
-	private JPanel renglon(Consumo c, int pos) {
-		Item it = c.items().get(pos);
-		String mostrado = String.valueOf(Math.round(it.gramos() * 10) / 10.0).replaceAll("\\.0$", "");
-		JTextField g = new JTextField(mostrado, 6);
-		JLabel kcal = new JLabel(Math.round(it.macros().kcal()) + " kcal");
-		JButton quitar = new JButton("✕");
-		quitar.setToolTipText("Borrar");
-		// Enter o salir del campo guarda; un valor inválido se avisa y vuelve al anterior.
-		Runnable guardar = () -> {
-			// el campo muestra gramos redondeados: sin tocarlo no se guarda nada (si no, 150,55 pasaría a 150,6)
-			if (g.getText().equals(mostrado)) return;
-			OptionalDouble nuevo = Parseo.gramos(g.getText());
-			if (nuevo.isEmpty()) {
-				JOptionPane.showMessageDialog(this, Textos.GRAMOS_INVALIDOS);
-				refrescar();
-			} else if (nuevo.getAsDouble() != it.gramos()) {
-				List<Item> items = new ArrayList<>(c.items());
-				items.set(pos, new Item(it.alimentoId(), it.nombre(), it.por100(), nuevo.getAsDouble()));
-				if (sesion.mutar(this, () -> sesion.repo().guardar(new Consumo(c.id(), c.fecha(), c.comida(), c.recetaId(), c.recetaNombre(), items)))) alCambiar.run();
-			}
-		};
-		g.addActionListener(e -> guardar.run());
-		g.addFocusListener(new java.awt.event.FocusAdapter() {
-			@Override
-			public void focusLost(java.awt.event.FocusEvent e) { if (!e.isTemporary()) guardar.run(); }
-		});
-		quitar.addActionListener(e -> {
-			List<Item> items = new ArrayList<>(c.items());
-			items.remove(pos);
-			boolean ok = sesion.mutar(this, () -> {
-				if (items.isEmpty()) sesion.repo().borrarConsumo(c.id());
-				else sesion.repo().guardar(new Consumo(c.id(), c.fecha(), c.comida(), c.recetaId(), c.recetaNombre(), items));
+			Tarjeta.renglon(tarjeta, "Receta: " + c.recetaNombre(), null, c.macros().kcal(), false, () -> {
+				if (JOptionPane.showConfirmDialog(this, "¿Borrar la receta «" + c.recetaNombre() + "» entera de este día?", "Borrar receta", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+				if (sesion.mutar(this, () -> sesion.repo().borrarConsumo(c.id()))) alCambiar.run();
 			});
-			if (ok) alCambiar.run();
-		});
-		JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-		p.setBorder(BorderFactory.createEmptyBorder(0, c.recetaNombre() != null ? 24 : 8, 0, 0));
-		p.add(new JLabel(it.nombre()));
-		p.add(g);
-		p.add(new JLabel("g"));
-		p.add(kcal);
-		p.add(quitar);
-		return p;
+		}
+		for (int i = 0; i < c.items().size(); i++) {
+			Item it = c.items().get(i);
+			int pos = i;
+			Tarjeta.renglon(tarjeta, it.nombre(), Formato.gramos(it.gramos()) + " g", it.macros().kcal(), c.recetaNombre() != null,
+					() -> Tarjeta.editarItem(this, c, pos, nuevo -> {
+						boolean ok = sesion.mutar(this, () -> {
+							if (nuevo.items().isEmpty()) sesion.repo().borrarConsumo(c.id());
+							else sesion.repo().guardar(nuevo);
+						});
+						if (ok) alCambiar.run();
+					}));
+		}
 	}
 
 	/** Copia los consumos de una comida de otro día a este día (misma comida), con ids nuevos. */
@@ -229,7 +186,7 @@ public final class PestanaComidas extends JPanel {
 		gc.gridy = fila;
 		gc.weightx = 1;
 		gc.fill = GridBagConstraints.HORIZONTAL;
-		gc.insets = new Insets(fila == 0 ? 0 : 2, 0, 2, 0);
+		gc.insets = new Insets(fila == 0 ? 0 : 6, 0, 6, 0);
 		contenido.add(c, gc);
 	}
 

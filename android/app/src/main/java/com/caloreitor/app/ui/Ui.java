@@ -18,8 +18,12 @@ import com.caloreitor.app.logica.Cuentas;
 import com.caloreitor.app.logica.Parseo;
 import com.caloreitor.app.logica.Textos;
 import com.caloreitor.app.modelo.Alimento;
+import com.caloreitor.app.modelo.Consumo;
+import com.caloreitor.app.modelo.Item;
 import com.caloreitor.app.modelo.Macros;
 import com.google.android.material.button.MaterialButton;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.OptionalDouble;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -82,21 +86,105 @@ final class Ui {
 		Toast.makeText(c, mensaje, Toast.LENGTH_LONG).show();
 	}
 
-	/** Pide gramos con el valor actual; llama a alAceptar solo con un número mayor que 0 y distinto del actual. */
 	static void pedirGramos(Context c, String titulo, double actual, Consumer<Double> alAceptar) {
+		pedirGramos(c, titulo, actual, alAceptar, null);
+	}
+
+	/** Pide gramos con el valor actual; llama a alAceptar solo con un número mayor que 0 y distinto del actual. Con alBorrar suma el botón «Borrar». */
+	static void pedirGramos(Context c, String titulo, double actual, Consumer<Double> alAceptar, Runnable alBorrar) {
 		String mostrado = com.caloreitor.app.logica.Formato.gramos(actual);
 		EditText e = campo(c, mostrado, true);
 		e.selectAll();
-		AlertDialog d = new AlertDialog.Builder(c).setTitle(titulo).setMessage("Gramos").setView(conMargen(c, e))
+		AlertDialog.Builder b = new AlertDialog.Builder(c).setTitle(titulo).setMessage("Gramos").setView(conMargen(c, e))
 				.setPositiveButton("Guardar", (x, i) -> {
 					// el campo muestra gramos redondeados: sin tocarlo no se guarda nada (si no, 150,55 pasaría a 150,6)
 					if (e.getText().toString().equals(mostrado)) return;
 					OptionalDouble g = Parseo.gramos(e.getText().toString());
 					if (g.isEmpty()) aviso(c, Textos.GRAMOS_INVALIDOS);
 					else if (g.getAsDouble() != actual) alAceptar.accept(g.getAsDouble());
-				}).setNegativeButton("Cancelar", null).create();
+				}).setNegativeButton("Cancelar", null);
+		if (alBorrar != null) b.setNeutralButton("Borrar", (x, i) -> alBorrar.run());
+		AlertDialog d = b.create();
 		d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
 		d.show();
+	}
+
+	/** Diálogo de un alimento de x: cambiar los gramos o borrarlo. guardar recibe el consumo nuevo (sin items si era el último). */
+	static void editarItem(Context c, Consumo x, int pos, Consumer<Consumo> guardar) {
+		Item it = x.items().get(pos);
+		List<Item> items = new ArrayList<>(x.items());
+		pedirGramos(c, it.nombre(), it.gramos(), g -> {
+			items.set(pos, new Item(it.alimentoId(), it.nombre(), it.por100(), g));
+			guardar.accept(new Consumo(x.id(), x.fecha(), x.comida(), x.recetaId(), x.recetaNombre(), items));
+		}, () -> {
+			items.remove(pos);
+			guardar.accept(new Consumo(x.id(), x.fecha(), x.comida(), x.recetaId(), x.recetaNombre(), items));
+		});
+	}
+
+	/** Tarjeta de una comida (estilo MyFitnessPal): nombre y macros a la izquierda, kcal a la derecha. El que llama agrega renglones y pie. */
+	static LinearLayout tarjeta(Context c, String nombre, Macros total) {
+		LinearLayout t = new LinearLayout(c);
+		t.setOrientation(LinearLayout.VERTICAL);
+		t.setBackgroundResource(R.drawable.fondo_tarjeta);
+		LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		lp.topMargin = dp(c, 12);
+		t.setLayoutParams(lp);
+		LinearLayout cab = renglon(c);
+		cab.setPadding(dp(c, 12), dp(c, 6), dp(c, 12), dp(c, 6));
+		LinearLayout col = new LinearLayout(c);
+		col.setOrientation(LinearLayout.VERTICAL);
+		TextView n = texto(c, nombre, false, true);
+		n.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+		col.addView(n);
+		col.addView(texto(c, "P " + Math.round(total.proteinas()) + " · C " + Math.round(total.carbohidratos()) + " · G " + Math.round(total.grasas()), true, false));
+		pesar(col);
+		cab.addView(col);
+		TextView k = texto(c, String.valueOf(Math.round(total.kcal())), false, true);
+		k.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+		cab.addView(k);
+		t.addView(cab);
+		t.addView(separador(c));
+		return t;
+	}
+
+	/** Renglón tocable de la tarjeta: nombre y detalle en gris a la izquierda, kcal a la derecha. */
+	static View renglonAlimento(Context c, String nombre, String detalle, double kcal, boolean sangria, View.OnClickListener alTocar) {
+		LinearLayout r = renglon(c);
+		r.setPadding(dp(c, sangria ? 28 : 12), dp(c, 6), dp(c, 12), dp(c, 6));
+		LinearLayout col = new LinearLayout(c);
+		col.setOrientation(LinearLayout.VERTICAL);
+		col.addView(texto(c, nombre, false, false));
+		if (detalle != null) col.addView(texto(c, detalle, true, false));
+		pesar(col);
+		r.addView(col);
+		if (kcal >= 0) r.addView(texto(c, String.valueOf(Math.round(kcal)), false, false));
+		tocable(r, alTocar);
+		return r;
+	}
+
+	/** Pie de la tarjeta: separador y un renglón donde van las acciones. */
+	static LinearLayout pie(Context c, LinearLayout tarjeta) {
+		tarjeta.addView(separador(c));
+		LinearLayout p = renglon(c);
+		tarjeta.addView(p);
+		return p;
+	}
+
+	/** Acción de texto azul en mayúsculas, como «AGREGAR ALIMENTO». */
+	static TextView accion(Context c, String t, boolean habilitada, View.OnClickListener alTocar) {
+		TextView v = texto(c, t.toUpperCase(java.util.Locale.forLanguageTag("es")), false, true);
+		v.setTextColor(ContextCompat.getColor(c, habilitada ? R.color.foco : R.color.secundario));
+		v.setPadding(dp(c, 12), dp(c, 12), dp(c, 12), dp(c, 12));
+		if (habilitada) tocable(v, alTocar);
+		return v;
+	}
+
+	private static void tocable(View v, View.OnClickListener alTocar) {
+		TypedValue tv = new TypedValue();
+		v.getContext().getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true);
+		v.setBackgroundResource(tv.resourceId);
+		v.setOnClickListener(alTocar);
 	}
 
 	static View conMargen(Context c, View v) {

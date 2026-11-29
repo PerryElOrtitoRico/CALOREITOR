@@ -165,37 +165,37 @@ final class PlanificadorView extends VistaBase {
 			return;
 		}
 		for (Dia dia : d.dias()) {
-			contenido.addView(Ui.texto(c, DIA.format(dia.fecha()) + (dia.esHoy() ? "  (hoy)" : ""), false, true));
+			TextView cab = Ui.texto(c, DIA.format(dia.fecha()) + (dia.esHoy() ? "  (hoy)" : ""), false, true);
+			cab.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18);
+			contenido.addView(cab);
 			String resumen = dia.objetivo() == null ? c.getString(R.string.sin_datos_personales) : "Objetivo " + Formato.macros(dia.objetivo()) + "\nPlaneado " + Formato.macros(dia.planeado()) + "\n" + faltaSobra(Cuentas.faltaSobra(dia.objetivo(), dia.planeado()));
 			contenido.addView(Ui.texto(c, resumen, true, false));
 			for (Comida com : dia.comidas()) {
-				LinearLayout r = Ui.renglon(c);
-				TextView t = Ui.texto(c, com.nombre(), false, false);
-				Ui.pesar(t);
-				r.addView(t);
-				r.addView(Ui.boton(c, c.getString(R.string.agregar), v -> agregar(dia.fecha(), com.nombre())));
-				if (dia.esHoy() && !com.planeadas().isEmpty()) {
-					android.widget.Button comi = Ui.boton(c, com.hecho() ? "Ya registrado" : "Comí lo planeado", v -> comiLoPlaneado(com.planeadas()));
-					comi.setEnabled(!com.hecho());
-					r.addView(comi);
-				}
-				contenido.addView(r);
+				Macros total = Macros.CERO;
+				for (Consumo x : com.planeadas()) total = total.mas(x.macros());
+				LinearLayout tarjeta = Ui.tarjeta(c, com.nombre(), total);
 				for (Consumo x : com.planeadas()) {
-					StringBuilder items = new StringBuilder();
-					for (Item i : x.items()) {
-						if (items.length() > 0) items.append(", ");
-						items.append(i.nombre()).append(' ').append(Formato.gramos(i.gramos())).append(" g");
+					if (x.recetaNombre() != null) tarjeta.addView(Ui.renglonAlimento(c, "Receta: " + x.recetaNombre(), null, x.macros().kcal(), false,
+							v -> new AlertDialog.Builder(c).setMessage("¿Sacar la receta «" + x.recetaNombre() + "» entera del plan?")
+									.setPositiveButton("Sacar", (a, i) -> quitar(x.id())).setNegativeButton("Cancelar", null).show()));
+					for (int pos = 0; pos < x.items().size(); pos++) {
+						Item it = x.items().get(pos);
+						int p = pos;
+						tarjeta.addView(Ui.renglonAlimento(c, it.nombre(), Formato.gramos(it.gramos()) + " g", it.macros().kcal(), x.recetaNombre() != null,
+								v -> Ui.editarItem(c, x, p, nuevo -> mutar(n -> planificador(n).reemplazar(plan(n), nuevo)))));
 					}
-					String que = (x.recetaNombre() != null ? "Receta " + x.recetaNombre() + ": " : "") + items + " — " + Math.round(x.macros().kcal()) + " kcal";
-					LinearLayout rx = Ui.renglon(c);
-					TextView tx = Ui.texto(c, que, true, false);
-					Ui.pesar(tx);
-					rx.addView(tx);
-					rx.addView(Ui.boton(c, "✕", v -> quitar(x.id())));
-					contenido.addView(rx);
 				}
+				LinearLayout pie = Ui.pie(c, tarjeta);
+				TextView agregar = Ui.accion(c, "Agregar alimento", true, v -> agregar(dia.fecha(), com.nombre()));
+				Ui.pesar(agregar);
+				pie.addView(agregar);
+				if (dia.esHoy() && !com.planeadas().isEmpty())
+					pie.addView(Ui.accion(c, com.hecho() ? "Ya registrado" : "Comí lo planeado", !com.hecho(), v -> comiLoPlaneado(com.planeadas())));
+				contenido.addView(tarjeta);
 			}
-			contenido.addView(Ui.separador(c));
+			View espacio = new View(c);
+			espacio.setMinimumHeight(Ui.dp(c, 20));
+			contenido.addView(espacio);
 		}
 	}
 

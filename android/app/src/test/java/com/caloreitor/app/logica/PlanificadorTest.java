@@ -77,6 +77,16 @@ class PlanificadorTest {
 		assertTrue(repo.planSemanal("2026-11-23").get().comidas().isEmpty());
 	}
 
+	@Test void reemplazarCambiaEnSuLugarYSinItemsQuita() {
+		var plan = pl.agregar(pl.agregar(pl.crear(lunes), consumo("c1", "2026-11-24", "arroz", "Arroz", 200)), consumo("c2", "2026-11-24", "arroz", "Arroz", 100));
+		plan = pl.reemplazar(plan, consumo("c1", "2026-11-24", "arroz", "Arroz", 50));
+		assertEquals(List.of("c1", "c2"), plan.comidas().stream().map(Consumo::id).toList());
+		assertEquals(50, plan.comidas().get(0).items().get(0).gramos());
+		assertEquals(plan, repo.planSemanal("2026-11-23").get());
+		plan = pl.reemplazar(plan, new Consumo("c1", "2026-11-24", "almuerzo", null, null, List.of()));
+		assertEquals(List.of("c2"), plan.comidas().stream().map(Consumo::id).toList());
+	}
+
 	@Test void listaSuperSumaPorAlimentoYFiltraFechas() {
 		var plan = pl.crear(lunes);
 		for (int d = 0; d < 7; d++) {

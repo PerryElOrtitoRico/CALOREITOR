@@ -12,6 +12,7 @@ import com.caloreitor.app.logica.Cuentas;
 import com.caloreitor.escritorio.Sesion;
 import com.caloreitor.app.logica.Textos;
 import com.caloreitor.escritorio.comidas.BuscadorRapido;
+import com.caloreitor.escritorio.comidas.Tarjeta;
 import com.caloreitor.escritorio.tema.Colores;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -30,7 +31,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Collectors;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -143,44 +143,43 @@ public final class PestanaPlanificador extends JPanel {
 		for (Consumo c : plan.comidas()) if (c.fecha().equals(f.toString())) comidas.add(c.comida());
 		for (String comida : comidas) {
 			List<Consumo> deEsta = plan.comidas().stream().filter(c -> c.fecha().equals(f.toString()) && c.comida().equals(comida)).toList();
-			JButton agregar = new JButton("+ Agregar");
-			agregar.addActionListener(e -> BuscadorRapido.abrir(SwingUtilities.getWindowAncestor(this), sesion, f, comida, alCambiar,
-					c -> planificador().agregar(plan(), c)));
-			JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-			p.setBorder(BorderFactory.createEmptyBorder(0, 8, 0, 0));
-			p.add(new JLabel(comida));
-			p.add(agregar);
+			Macros total = Macros.CERO;
+			for (Consumo c : deEsta) total = total.mas(c.macros());
+			JPanel tarjeta = Tarjeta.nueva(comida, total);
+			for (Consumo c : deEsta) dibujarPlaneado(tarjeta, c);
+			JPanel pie = Tarjeta.pie(tarjeta);
+			pie.add(Tarjeta.accion("Agregar alimento", () -> BuscadorRapido.abrir(SwingUtilities.getWindowAncestor(this), sesion, f, comida, alCambiar,
+					c -> planificador().agregar(plan(), c))));
 			if (f.equals(sesion.hoy()) && !deEsta.isEmpty()) {
 				var reales = sesion.repo().consumos(f.toString()).stream().filter(c -> c.comida().equals(comida)).toList();
 				boolean hecho = Cuentas.yaComido(deEsta, reales);
-				JButton comi = new JButton(hecho ? "Ya registrado" : "Comí lo planeado");
-				comi.setEnabled(!hecho);
-				comi.addActionListener(e -> {
-					comi.setEnabled(false);
+				JButton comi = Tarjeta.accion(hecho ? "Ya registrado" : "Comí lo planeado", () -> {
 					if (sesion.mutar(this, () -> deEsta.forEach(c -> planificador().comiLoPlaneado(plan(), c.id())))) alCambiar.run();
-					else comi.setEnabled(true);
 				});
-				p.add(comi);
+				comi.setEnabled(!hecho);
+				pie.add(comi);
 			}
-			fila(p, fila++);
-			for (Consumo c : deEsta) fila(renglon(c), fila++);
+			fila(tarjeta, fila++);
 		}
 		return fila;
 	}
 
-	private JPanel renglon(Consumo c) {
-		String que = c.recetaNombre() != null ? "Receta " + c.recetaNombre() + ": " : "";
-		String items = c.items().stream().map(i -> i.nombre() + " " + gramos(i)).collect(Collectors.joining(", "));
-		JButton quitar = new JButton("✕");
-		quitar.setToolTipText("Sacar del plan");
-		quitar.addActionListener(e -> {
-			if (sesion.mutar(this, () -> planificador().quitar(plan(), c.id()))) alCambiar.run();
-		});
-		JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-		p.setBorder(BorderFactory.createEmptyBorder(0, 28, 0, 0));
-		p.add(new JLabel(que + items + " — " + Math.round(c.macros().kcal()) + " kcal"));
-		p.add(quitar);
-		return p;
+	/** Clic en un alimento: cambiar gramos o sacarlo; clic en el nombre de la receta: sacarla entera del plan. */
+	private void dibujarPlaneado(JPanel tarjeta, Consumo c) {
+		if (c.recetaNombre() != null) {
+			Tarjeta.renglon(tarjeta, "Receta: " + c.recetaNombre(), null, c.macros().kcal(), false, () -> {
+				if (JOptionPane.showConfirmDialog(this, "¿Sacar la receta «" + c.recetaNombre() + "» entera del plan?", "Sacar receta", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
+				if (sesion.mutar(this, () -> planificador().quitar(plan(), c.id()))) alCambiar.run();
+			});
+		}
+		for (int i = 0; i < c.items().size(); i++) {
+			Item it = c.items().get(i);
+			int pos = i;
+			Tarjeta.renglon(tarjeta, it.nombre(), gramos(it), it.macros().kcal(), c.recetaNombre() != null,
+					() -> Tarjeta.editarItem(this, c, pos, nuevo -> {
+						if (sesion.mutar(this, () -> planificador().reemplazar(plan(), nuevo))) alCambiar.run();
+					}));
+		}
 	}
 
 	private static String gramos(Item i) {
@@ -248,7 +247,7 @@ public final class PestanaPlanificador extends JPanel {
 		gc.gridy = fila;
 		gc.weightx = 1;
 		gc.fill = GridBagConstraints.HORIZONTAL;
-		gc.insets = new Insets(fila == 0 ? 0 : 2, 0, 2, 0);
+		gc.insets = new Insets(fila == 0 ? 0 : 6, 0, 6, 0);
 		contenido.add(c, gc);
 	}
 }

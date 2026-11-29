@@ -25,7 +25,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
-/** Las comidas de un día, navegable: agregar, editar gramos tocando el renglón, borrar y repetir de otro día. */
+/** Las comidas de un día en tarjetas (estilo MyFitnessPal), navegable: agregar, tocar un alimento para cambiar gramos o borrarlo, y repetir de otro día. */
 final class ComidasView extends VistaBase {
 	private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM yyyy", Locale.forLanguageTag("es"));
 
@@ -94,59 +94,34 @@ final class ComidasView extends VistaBase {
 			List<Consumo> deEsta = d.consumos().stream().filter(x -> comida.equals(x.comida())).toList();
 			Macros total = Macros.CERO;
 			for (Consumo x : deEsta) total = total.mas(x.macros());
-			LinearLayout cab = Ui.renglon(c);
-			TextView nombre = Ui.texto(c, comida + " — " + Formato.macros(total), false, true);
-			Ui.pesar(nombre);
-			cab.addView(nombre);
-			cab.addView(Ui.boton(c, c.getString(R.string.agregar), v -> {
+			LinearLayout tarjeta = Ui.tarjeta(c, comida, total);
+			for (Consumo x : deEsta) dibujarConsumo(c, tarjeta, x);
+			Ui.pie(c, tarjeta).addView(Ui.accion(c, "Agregar alimento", true, v -> {
 				Sesion s = anfitrion.sesion();
 				BuscadorRapidoView.abrir(c, s, d.dia(), comida, anfitrion::cambio, x -> s.nucleo().repo().guardar(x));
 			}));
-			cab.setPadding(0, Ui.dp(c, 8), 0, 0);
-			contenedor.addView(cab);
-			contenedor.addView(Ui.separador(c));
-			for (Consumo x : deEsta) dibujarConsumo(c, x);
+			contenedor.addView(tarjeta);
 		}
 	}
 
-	private void dibujarConsumo(Context c, Consumo x) {
+	/** Tocar un alimento abre el diálogo de gramos (con «Borrar»); tocar el nombre de la receta ofrece borrarla entera. */
+	private void dibujarConsumo(Context c, LinearLayout tarjeta, Consumo x) {
 		if (x.recetaNombre() != null) {
-			LinearLayout p = Ui.renglon(c);
-			TextView t = Ui.texto(c, "Receta: " + x.recetaNombre(), true, false);
-			Ui.pesar(t);
-			p.addView(t);
-			p.addView(Ui.boton(c, "✕", v -> new AlertDialog.Builder(c).setMessage("¿Borrar la receta «" + x.recetaNombre() + "» entera de este día?")
-					.setPositiveButton("Borrar", (a, i) -> escribir(() -> anfitrion.sesion().nucleo().repo().borrarConsumo(x.id())))
-					.setNegativeButton("Cancelar", null).show()));
-			contenedor.addView(p);
+			tarjeta.addView(Ui.renglonAlimento(c, "Receta: " + x.recetaNombre(), null, x.macros().kcal(), false,
+					v -> new AlertDialog.Builder(c).setMessage("¿Borrar la receta «" + x.recetaNombre() + "» entera de este día?")
+							.setPositiveButton("Borrar", (a, i) -> escribir(() -> anfitrion.sesion().nucleo().repo().borrarConsumo(x.id())))
+							.setNegativeButton("Cancelar", null).show()));
 		}
-		for (int pos = 0; pos < x.items().size(); pos++) contenedor.addView(renglon(c, x, pos));
-	}
-
-	/** Tocar el renglón edita los gramos; ✕ saca el alimento (si era el último, el consumo entero). */
-	private View renglon(Context c, Consumo x, int pos) {
-		Item it = x.items().get(pos);
-		LinearLayout p = Ui.renglon(c);
-		p.setPadding(Ui.dp(c, x.recetaNombre() != null ? 24 : 8), 0, 0, 0);
-		TextView t = Ui.texto(c, it.nombre() + " · " + Formato.gramos(it.gramos()) + " g · " + Math.round(it.macros().kcal()) + " kcal", false, false);
-		Ui.pesar(t);
-		p.addView(t);
-		p.setClickable(true);
-		p.setOnClickListener(v -> Ui.pedirGramos(c, it.nombre(), it.gramos(), g -> {
-			List<Item> items = new ArrayList<>(x.items());
-			items.set(pos, new Item(it.alimentoId(), it.nombre(), it.por100(), g));
-			escribir(() -> anfitrion.sesion().nucleo().repo().guardar(new Consumo(x.id(), x.fecha(), x.comida(), x.recetaId(), x.recetaNombre(), items)));
-		}));
-		p.addView(Ui.boton(c, "✕", v -> {
-			List<Item> items = new ArrayList<>(x.items());
-			items.remove(pos);
-			escribir(() -> {
-				var repo = anfitrion.sesion().nucleo().repo();
-				if (items.isEmpty()) repo.borrarConsumo(x.id());
-				else repo.guardar(new Consumo(x.id(), x.fecha(), x.comida(), x.recetaId(), x.recetaNombre(), items));
-			});
-		}));
-		return p;
+		for (int pos = 0; pos < x.items().size(); pos++) {
+			Item it = x.items().get(pos);
+			int p = pos;
+			tarjeta.addView(Ui.renglonAlimento(c, it.nombre(), Formato.gramos(it.gramos()) + " g", it.macros().kcal(), x.recetaNombre() != null,
+					v -> Ui.editarItem(c, x, p, nuevo -> escribir(() -> {
+						var repo = anfitrion.sesion().nucleo().repo();
+						if (nuevo.items().isEmpty()) repo.borrarConsumo(x.id());
+						else repo.guardar(nuevo);
+					}))));
+		}
 	}
 
 	private void escribir(Runnable cambio) {
