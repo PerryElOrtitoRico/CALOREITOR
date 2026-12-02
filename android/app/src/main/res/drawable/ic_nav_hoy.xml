@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Glifo de francos-ui (Glifo.java), recortado al cuadro 2..16 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="14"
+    android:viewportHeight="14">
+    <group android:translateX="-2" android:translateY="-2">
+        <path android:fillColor="#FF000000" android:pathData="M6,9a3,3 0 1,0 6,0a3,3 0 1,0 -6,0" />
+        <path android:strokeColor="#FF000000" android:strokeWidth="1.6" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M13.8,9L15.2,9M12.39,12.39L13.38,13.38M9,13.8L9,15.2M5.61,12.39L4.62,13.38M4.2,9L2.8,9M5.61,5.61L4.62,4.62M9,4.2L9,2.8M12.39,5.61L13.38,4.62" />
+    </group>
+</vector>

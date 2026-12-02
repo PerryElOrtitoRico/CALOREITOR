@@ -36,4 +36,7 @@
     <string name="importar_plan">Importar plan (.json)…</string>
     <string name="conexion_panel">Conexión con el panel…</string>
     <string name="sin_datos_personales">Completá tus datos en Ajustes</string>
+    <string name="vacio_datos_titulo">Todavía no cargaste tus datos</string>
+    <string name="vacio_datos_explicacion">CALOREITOR calcula cuántas calorías y macros te tocan por día con tu peso, altura, edad y actividad. Cargalos una vez y acá vas a ver cuánto llevás comido hoy.</string>
+    <string name="completar_datos">Completar mis datos</string>
 </resources>

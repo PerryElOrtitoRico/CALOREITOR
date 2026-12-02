@@ -32,11 +32,12 @@ final class HoyView extends VistaBase {
 		prot = ver(R.id.circulo_prot);
 		carb = ver(R.id.circulo_carb);
 		gras = ver(R.id.circulo_gras);
-		kcal.configurar(c.getString(R.string.kcal), c.getString(R.string.kcal), ContextCompat.getColor(c, R.color.disco_azul));
+		kcal.configurar(c.getString(R.string.kcal), c.getString(R.string.kcal), ContextCompat.getColor(c, R.color.disco_amarillo));
 		prot.configurar(c.getString(R.string.proteinas), c.getString(R.string.gramos_abrev), ContextCompat.getColor(c, R.color.disco_verde));
-		carb.configurar(c.getString(R.string.carbohidratos), c.getString(R.string.gramos_abrev), ContextCompat.getColor(c, R.color.disco_amarillo));
+		carb.configurar(c.getString(R.string.carbohidratos), c.getString(R.string.gramos_abrev), ContextCompat.getColor(c, R.color.disco_azul));
 		gras.configurar(c.getString(R.string.grasas), c.getString(R.string.gramos_abrev), ContextCompat.getColor(c, R.color.disco_violeta));
 		ver(R.id.boton_elegir_carpeta).setOnClickListener(v -> anfitrion.elegirCarpeta());
+		ver(R.id.boton_completar_datos).setOnClickListener(v -> anfitrion.irAAjustes());
 		ver(R.id.boton_agregar).setOnClickListener(v -> {
 			Sesion s = anfitrion.sesion();
 			if (s != null && proximaComida != null) {
@@ -88,9 +89,7 @@ final class HoyView extends VistaBase {
 		prot.valores(d.comido().proteinas(), o.proteinas());
 		carb.valores(d.comido().carbohidratos(), o.carbohidratos());
 		gras.valores(d.comido().grasas(), o.grasas());
-		TextView datos = ver(R.id.texto_aviso_datos);
-		datos.setText(R.string.sin_datos_personales);
-		datos.setVisibility(d.objetivo() == null ? View.VISIBLE : View.GONE);
+		ver(R.id.aviso_datos).setVisibility(d.objetivo() == null ? View.VISIBLE : View.GONE);
 		((TextView) ver(R.id.texto_modo)).setText(d.automatico() ? R.string.modo_automatico : R.string.modo_manual);
 		((TextView) ver(R.id.texto_entrenamiento)).setText(d.entrenamiento() == null ? getContext().getString(R.string.descanso) : d.entrenamiento());
 		proximaComida = d.proximaComida();

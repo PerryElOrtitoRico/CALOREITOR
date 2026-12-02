@@ -17,6 +17,9 @@ interface Anfitrion {
 
 	void elegirCarpeta();
 
+	/** Muestra la pestaña Ajustes (el estado vacío de Hoy lleva ahí). */
+	void irAAjustes();
+
 	/** formato: PlanesEntrenamiento.GIMNASIO o RUNNING; el archivo elegido tiene que ser de ese tipo. */
 	void importarPlan(String formato);
 

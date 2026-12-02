@@ -8,9 +8,13 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Toast;
+import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.caloreitor.app.R;
 import com.caloreitor.app.android.Ajustes;
 import com.caloreitor.app.android.Hilos;
@@ -20,13 +24,14 @@ import com.caloreitor.app.logica.ResumenPanel;
 import com.caloreitor.app.red.ConexionPanel;
 import com.caloreitor.app.red.PublicadorPanel;
 import com.caloreitor.app.red.TransporteHttp;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-/** Pantalla única: las cinco pestañas con navegación inferior; es el Anfitrión de las vistas. */
+/** Pantalla única: barra de arriba con el nombre de la sección, las cinco vistas y la navegación inferior; es el Anfitrión de las vistas. */
 public final class MainActivity extends AppCompatActivity implements Anfitrion {
 	private Ajustes ajustes;
 	private Sesion sesion;
@@ -37,6 +42,8 @@ public final class MainActivity extends AppCompatActivity implements Anfitrion {
 	private Sesion.Estado estado = Sesion.Estado.SIN_ELEGIR;
 	private VistaBase[] vistas;
 	private FrameLayout marco;
+	private MaterialToolbar barra;
+	private BottomNavigationView nav;
 	private final ActivityResultLauncher<Uri> eligeCarpeta =
 			registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), this::carpetaElegida);
 	private final ActivityResultLauncher<String[]> eligePlan =
@@ -44,22 +51,37 @@ public final class MainActivity extends AppCompatActivity implements Anfitrion {
 
 	// ---- T12a: navegación (subtarea A) ----
 
-	/** Arma la pantalla: marco de vistas arriba y BottomNavigationView abajo; las 5 vistas en el orden del menú. */
+	/** Arma la pantalla: barra de arriba, marco de vistas y BottomNavigationView abajo; las 5 vistas en el orden del menú. */
 	@Override
 	protected void onCreate(Bundle guardado) {
+		EdgeToEdge.enable(this);
 		super.onCreate(guardado);
 		ajustes = new Ajustes(this);
 		LinearLayout raiz = new LinearLayout(this);
 		raiz.setOrientation(LinearLayout.VERTICAL);
+		barra = new MaterialToolbar(this);
+		barra.setBackgroundColor(getColor(R.color.barra));
+		raiz.addView(barra, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 		marco = new FrameLayout(this);
 		raiz.addView(marco, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 		vistas = new VistaBase[] { new HoyView(this, this), new ComidasView(this, this), new RecetasView(this, this), new PlanificadorView(this, this), new ConfiguracionView(this, this) };
 		for (VistaBase v : vistas) marco.addView(v);
-		BottomNavigationView nav = new BottomNavigationView(this);
+		nav = new BottomNavigationView(this);
 		nav.inflateMenu(R.menu.navegacion);
 		raiz.addView(nav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 		nav.setOnItemSelectedListener(item -> { int id = item.getItemId(); mostrar(id == R.id.nav_hoy ? 0 : id == R.id.nav_comidas ? 1 : id == R.id.nav_recetas ? 2 : id == R.id.nav_semana ? 3 : 4); return true; });
 		setContentView(raiz);
+		// edge-to-edge: la barra de arriba se corre bajo la de estado y, con el teclado abierto, la navegación se esconde
+		// y el contenido termina sobre el teclado (adjustResize no alcanza en Android 15). La navegación pone sola el
+		// margen de la barra de gestos.
+		ViewCompat.setOnApplyWindowInsetsListener(raiz, (v, insets) -> {
+			Insets sis = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+			boolean teclado = insets.isVisible(WindowInsetsCompat.Type.ime());
+			barra.setPadding(0, sis.top, 0, 0);
+			v.setPadding(sis.left, 0, sis.right, teclado ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0);
+			nav.setVisibility(teclado ? View.GONE : View.VISIBLE);
+			return insets;
+		});
 		mostrar(0);
 		if (guardado == null) intentDePlan(getIntent());
 	}
@@ -67,6 +89,7 @@ public final class MainActivity extends AppCompatActivity implements Anfitrion {
 	/** Muestra solo la vista de la posición dada (View.VISIBLE/GONE) y la refresca. */
 	private void mostrar(int posicion) {
 		for (int i = 0; i < vistas.length; i++) vistas[i].setVisibility(i == posicion ? View.VISIBLE : View.GONE);
+		barra.setTitle(nav.getMenu().getItem(posicion).getTitle());
 		vistas[posicion].refrescar();
 	}
 
@@ -156,6 +179,7 @@ public final class MainActivity extends AppCompatActivity implements Anfitrion {
 	@Override public Ajustes ajustes() { return ajustes; }
 	@Override public void cambio() { for (VistaBase v : vistas) v.refrescar(); }
 	@Override public void elegirCarpeta() { eligeCarpeta.launch(null); }
+	@Override public void irAAjustes() { nav.setSelectedItemId(R.id.nav_ajustes); }
 	@Override public void importarPlan(String formato) { formatoEsperado = formato; eligePlan.launch(new String[] {"application/json", "application/octet-stream", "text/plain"}); }
 	@Override public void reabrir() { sesion = null; abrir(); }
 
