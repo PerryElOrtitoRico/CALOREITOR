@@ -111,6 +111,8 @@ public final class VentanaPrincipal extends JFrame {
 				if (System.currentTimeMillis() - ultimaLectura > MIN_MS_ENTRE_RELECTURAS) releer();
 			}
 		});
+		var icono = VentanaPrincipal.class.getResource("/caloreitor.png");
+		if (icono != null) setIconImage(new javax.swing.ImageIcon(icono).getImage());
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
 		setSize(1160, 720);
 		setLocationRelativeTo(null);
