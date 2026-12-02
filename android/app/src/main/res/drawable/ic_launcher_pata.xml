@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pata de pollo de francos/iconos/caloreitor.svg (cuadro de 100) achicada al centro del ícono adaptativo de 108 dp -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.66"
+        android:scaleY="0.66"
+        android:translateX="21"
+        android:translateY="21">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M41,62 C33,50 38,30 52,22 C66,14 82,20 82,36 C82,52 64,66 49,65 C46,65 43,64 41,62Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M48.5,59.5 L34,74 L26,66 L40.5,51.5Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M25.5,78 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0Z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M15.5,68 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0Z" />
+    </group>
+</vector>
