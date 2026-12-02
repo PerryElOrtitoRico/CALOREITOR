@@ -11,7 +11,9 @@ import com.caloreitor.app.logica.Cuentas;
 import com.caloreitor.escritorio.Sesion;
 import com.caloreitor.app.logica.Textos;
 import com.caloreitor.escritorio.comidas.BuscadorRapido;
+import com.francos.ui.EstadoVacio;
 import java.awt.BorderLayout;
+import java.awt.CardLayout;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -42,6 +44,9 @@ public final class PestanaRecetas extends JPanel {
 	private final JList<Receta> lista = new JList<>(modelo);
 	private final JButton editar = new JButton("Editar");
 	private final JButton borrar = new JButton("Borrar");
+	private final CardLayout cartas = new CardLayout();
+	private final JPanel centro = new JPanel(cartas);
+	private final JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
 
 	public PestanaRecetas(Sesion sesion, Runnable alCambiar) {
 		super(new BorderLayout(0, 8));
@@ -63,12 +68,15 @@ public final class PestanaRecetas extends JPanel {
 		editar.addActionListener(e -> abrirEditor(lista.getSelectedValue()));
 		borrar.addActionListener(e -> borrar());
 		lista.addListSelectionListener(e -> botones());
-		JPanel acciones = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
 		acciones.add(nueva);
 		acciones.add(editar);
 		acciones.add(borrar);
 		add(acciones, BorderLayout.NORTH);
-		add(Desplazable.de(lista), BorderLayout.CENTER);
+		centro.add(Desplazable.de(lista), "lista");
+		centro.add(new EstadoVacio("Todavía no tenés recetas",
+				"Una receta junta varios alimentos con sus gramos para anotarlos de una vez en cualquier comida.",
+				"Crear la primera", () -> abrirEditor(null)), "vacio");
+		add(centro, BorderLayout.CENTER);
 		refrescar();
 	}
 
@@ -86,6 +94,8 @@ public final class PestanaRecetas extends JPanel {
 		modelo.clear();
 		sesion.repo().recetas().forEach(modelo::addElement);
 		for (int i = 0; i < modelo.size(); i++) if (modelo.get(i).id().equals(sel)) lista.setSelectedIndex(i);
+		cartas.show(centro, modelo.isEmpty() ? "vacio" : "lista");
+		acciones.setVisible(!modelo.isEmpty());
 		botones();
 	}
 
