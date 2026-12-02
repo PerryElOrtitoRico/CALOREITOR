@@ -60,6 +60,9 @@ public final class MainActivity extends AppCompatActivity implements Anfitrion {
 		LinearLayout raiz = new LinearLayout(this);
 		raiz.setOrientation(LinearLayout.VERTICAL);
 		barra = new MaterialToolbar(this);
+		android.util.TypedValue tv = new android.util.TypedValue();
+		getTheme().resolveAttribute(androidx.appcompat.R.attr.actionBarSize, tv, true);
+		final int altoBarra = android.util.TypedValue.complexToDimensionPixelSize(tv.data, getResources().getDisplayMetrics());
 		barra.setBackgroundColor(getColor(R.color.barra));
 		raiz.addView(barra, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 		marco = new FrameLayout(this);
@@ -67,6 +70,7 @@ public final class MainActivity extends AppCompatActivity implements Anfitrion {
 		vistas = new VistaBase[] { new HoyView(this, this), new ComidasView(this, this), new RecetasView(this, this), new PlanificadorView(this, this), new ConfiguracionView(this, this) };
 		for (VistaBase v : vistas) marco.addView(v);
 		nav = new BottomNavigationView(this);
+		nav.setLabelVisibilityMode(com.google.android.material.navigation.NavigationBarView.LABEL_VISIBILITY_LABELED);
 		nav.inflateMenu(R.menu.navegacion);
 		raiz.addView(nav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 		nav.setOnItemSelectedListener(item -> { int id = item.getItemId(); mostrar(id == R.id.nav_hoy ? 0 : id == R.id.nav_comidas ? 1 : id == R.id.nav_recetas ? 2 : id == R.id.nav_semana ? 3 : 4); return true; });
@@ -77,7 +81,10 @@ public final class MainActivity extends AppCompatActivity implements Anfitrion {
 		ViewCompat.setOnApplyWindowInsetsListener(raiz, (v, insets) -> {
 			Insets sis = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
 			boolean teclado = insets.isVisible(WindowInsetsCompat.Type.ime());
+			// el padding solo achicaría el alto fijo de la barra y taparía el título: se suma el inset al alto
 			barra.setPadding(0, sis.top, 0, 0);
+			barra.getLayoutParams().height = altoBarra + sis.top;
+			barra.requestLayout();
 			v.setPadding(sis.left, 0, sis.right, teclado ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0);
 			nav.setVisibility(teclado ? View.GONE : View.VISIBLE);
 			return insets;
