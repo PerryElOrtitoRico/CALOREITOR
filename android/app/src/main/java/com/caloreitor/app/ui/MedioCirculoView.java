@@ -17,7 +17,7 @@ public final class MedioCirculoView extends View {
 	private final RectF arco = new RectF();
 	private String titulo = "";
 	private String unidad = "";
-	private int color = 0xFF1E5BD8;
+	private int color = 0xFFFFCC00;
 	private double consumido;
 	private double objetivo;
 
@@ -62,7 +62,7 @@ public final class MedioCirculoView extends View {
 		pincel.setStyle(Paint.Style.STROKE);
 		pincel.setStrokeWidth(grosor);
 		pincel.setStrokeCap(Paint.Cap.BUTT);
-		pincel.setColor(ContextCompat.getColor(getContext(), R.color.barra));
+		pincel.setColor(ContextCompat.getColor(getContext(), R.color.borde));
 		c.drawArc(arco, 180, 180, false, pincel);
 		pincel.setColor(color);
 		c.drawArc(arco, 180, (float) (180 * Cuentas.llenado(consumido, objetivo)), false, pincel);

@@ -1,12 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Grises de FlatLaf Darcula -->
-    <color name="fondo">#2B2D30</color>
-    <color name="barra">#3C3F41</color>
-    <color name="campo">#46494B</color>
-    <color name="borde">#5E6060</color>
-    <color name="texto">#DCDCDC</color>
-    <color name="secundario">#A9A9A9</color>
-    <color name="foco">#4A88F0</color>
-    <color name="error">#EF5350</color>
+    <!-- Valores de Paleta (PANEL/francos-ui), modo oscuro -->
+    <color name="fondo">#1E1E1E</color>
+    <color name="barra">#2A2A2C</color>
+    <color name="campo">#1E1E1E</color>
+    <color name="borde">#3A3A3C</color>
+    <color name="texto">#F5F5F7</color>
+    <color name="secundario">#98989D</color>
+    <color name="foco">#FFD426</color>
+    <color name="sobre_foco">#000000</color>
+    <color name="acento">#FFD60A</color>
+    <color name="sobre_acento">#000000</color>
+    <color name="error">#FF6961</color>
+
+    <color name="disco_amarillo">#FFD60A</color>
+    <color name="disco_verde">#30D158</color>
+    <color name="disco_azul">#0A84FF</color>
+    <color name="disco_violeta">#BF5AF2</color>
 </resources>

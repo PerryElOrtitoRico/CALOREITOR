@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Mismos grises que el Panel y el escritorio (FlatLaf Light) -->
-    <color name="fondo">#F2F2F2</color>
-    <color name="barra">#E4E4E4</color>
-    <color name="campo">#FFFFFF</color>
-    <color name="borde">#BDBDBD</color>
-    <color name="texto">#222222</color>
-    <color name="secundario">#555555</color>
-    <color name="foco">#1E5BD8</color>
-    <color name="error">#C62828</color>
+    <!-- Valores de Paleta (PANEL/francos-ui), modo claro. El oscuro está en values-night/colors.xml. -->
+    <color name="fondo">#FFFFFF</color>        <!-- Neutro.CONTENIDO -->
+    <color name="barra">#ECECEE</color>        <!-- Neutro.LATERAL: barras de arriba y abajo -->
+    <color name="campo">#FFFFFF</color>        <!-- Neutro.CONTENIDO: tarjetas y campos -->
+    <color name="borde">#E5E5E8</color>        <!-- Neutro.LINEA -->
+    <color name="texto">#1D1D1F</color>        <!-- Neutro.TEXTO -->
+    <color name="secundario">#636366</color>   <!-- Neutro.SECUNDARIO -->
+    <color name="foco">#A05A00</color>         <!-- acento «para texto» -->
+    <color name="sobre_foco">#FFFFFF</color>
+    <color name="acento">#FFCC00</color>       <!-- acento vivo: botones principales, con letra negra -->
+    <color name="sobre_acento">#000000</color>
+    <color name="error">#D70015</color>        <!-- Estado.ERROR -->
 
-    <!-- Los cuatro discos de kcal y macros: lo único con color -->
-    <color name="disco_rojo">#E53935</color>
-    <color name="disco_amarillo">#FDD835</color>
-    <color name="disco_azul">#1E5BD8</color>
-    <color name="disco_verde">#43A047</color>
-    <color name="disco_violeta">#7E57C2</color>
+    <!-- Fondo del ícono adaptativo (CALOREITOR vivo claro, igual que francos/iconos/caloreitor.svg) -->
+    <color name="icono_fondo">#FFCC00</color>
+
+    <!-- Discos de kcal y macros: colores vivos de las apps, igual que en la PC -->
+    <color name="disco_amarillo">#FFCC00</color>
+    <color name="disco_verde">#34C759</color>
+    <color name="disco_azul">#007AFF</color>
+    <color name="disco_violeta">#AF52DE</color>
 </resources>

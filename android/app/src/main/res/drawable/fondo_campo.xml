@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Campo: fondo y borde de 1 dp; azul con foco -->
+<!-- Campo: fondo y borde de 1 dp; acento con foco -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true">
         <shape android:shape="rectangle">
             <solid android:color="@color/campo" />
             <stroke android:width="1dp" android:color="@color/foco" />
-            <corners android:radius="3dp" />
+            <corners android:radius="6dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/campo" />
             <stroke android:width="1dp" android:color="@color/borde" />
-            <corners android:radius="3dp" />
+            <corners android:radius="6dp" />
         </shape>
     </item>
 </selector>
