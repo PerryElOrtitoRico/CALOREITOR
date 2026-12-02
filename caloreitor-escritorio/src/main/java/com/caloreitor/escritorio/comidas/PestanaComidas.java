@@ -1,6 +1,6 @@
 package com.caloreitor.escritorio.comidas;
 
-import com.caloreitor.escritorio.tema.Tema;
+import com.caloreitor.escritorio.Desplazable;
 import com.caloreitor.app.modelo.Consumo;
 import com.caloreitor.app.modelo.Item;
 import com.caloreitor.app.modelo.Macros;
@@ -9,7 +9,6 @@ import com.caloreitor.app.modelo.TotalDia;
 import com.caloreitor.app.logica.Formato;
 import com.caloreitor.escritorio.Sesion;
 import com.caloreitor.app.logica.Textos;
-import com.caloreitor.escritorio.tema.Colores;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -72,7 +71,7 @@ public final class PestanaComidas extends JPanel {
 		add(barra, BorderLayout.NORTH);
 		JPanel envoltura = new JPanel(new BorderLayout());
 		envoltura.add(contenido, BorderLayout.NORTH);
-		add(Tema.desplazable(envoltura), BorderLayout.CENTER);
+		add(Desplazable.de(envoltura), BorderLayout.CENTER);
 	}
 
 	private void ir(LocalDate d) {

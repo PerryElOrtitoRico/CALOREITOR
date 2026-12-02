@@ -3,7 +3,9 @@ package com.caloreitor.escritorio;
 import com.caloreitor.app.logica.Textos;
 import com.caloreitor.escritorio.infra.AjustesLocales;
 import com.caloreitor.escritorio.infra.HistorialSqlite;
-import com.caloreitor.escritorio.tema.Tema;
+import com.caloreitor.escritorio.Desplazable;
+import com.francos.ui.App;
+import com.francos.ui.TemaFrancOS;
 import java.nio.file.Path;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
@@ -16,7 +18,7 @@ public final class Main {
 
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> {
-			Tema.aplicar();
+			TemaFrancOS.instalar(App.CALOREITOR);
 			AjustesLocales ajustes = AjustesLocales.abrir(AjustesLocales.rutaPorDefecto());
 			if (ajustes.carpetaEventos() == null) {
 				JFileChooser c = new JFileChooser();

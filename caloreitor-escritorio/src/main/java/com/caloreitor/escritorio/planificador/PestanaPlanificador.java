@@ -1,6 +1,6 @@
 package com.caloreitor.escritorio.planificador;
 
-import com.caloreitor.escritorio.tema.Tema;
+import com.caloreitor.escritorio.Desplazable;
 import com.caloreitor.app.logica.Planificador;
 import com.caloreitor.app.modelo.Configuracion;
 import com.caloreitor.app.modelo.Consumo;
@@ -13,7 +13,8 @@ import com.caloreitor.escritorio.Sesion;
 import com.caloreitor.app.logica.Textos;
 import com.caloreitor.escritorio.comidas.BuscadorRapido;
 import com.caloreitor.escritorio.comidas.Tarjeta;
-import com.caloreitor.escritorio.tema.Colores;
+import com.francos.ui.Paleta;
+import com.francos.ui.TemaFrancOS;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
@@ -83,7 +84,7 @@ public final class PestanaPlanificador extends JPanel {
 		add(barra, BorderLayout.NORTH);
 		JPanel envoltura = new JPanel(new BorderLayout());
 		envoltura.add(contenido, BorderLayout.NORTH);
-		add(Tema.desplazable(envoltura), BorderLayout.CENTER);
+		add(Desplazable.de(envoltura), BorderLayout.CENTER);
 	}
 
 	private void ir(LocalDate nuevoLunes) {
@@ -132,11 +133,11 @@ public final class PestanaPlanificador extends JPanel {
 		cab.putClientProperty("FlatLaf.styleClass", "h3");
 		JLabel resumen = new JLabel(obj == null ? "Sin objetivo: " + Textos.SIN_DATOS_PERSONALES
 				: "Objetivo " + texto(obj.macros()) + "   ·   Planeado " + texto(planeado) + "   ·   " + faltaSobra(Cuentas.faltaSobra(obj.macros(), planeado)));
-		resumen.setForeground(Colores.de("secundario"));
+		resumen.setForeground(TemaFrancOS.color(Paleta.Neutro.SECUNDARIO));
 		JPanel cabecera = new JPanel(new BorderLayout());
 		cabecera.add(cab, BorderLayout.NORTH);
 		cabecera.add(resumen, BorderLayout.SOUTH);
-		cabecera.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Colores.de("borde")));
+		cabecera.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TemaFrancOS.color(Paleta.Neutro.LINEA)));
 		fila(cabecera, fila++);
 		// las comidas configuradas y, al final, las que ya tienen algo planeado pero se sacaron de la lista
 		Set<String> comidas = new LinkedHashSet<>(cfg.comidas());
@@ -216,7 +217,7 @@ public final class PestanaPlanificador extends JPanel {
 		JPanel c = new JPanel(new BorderLayout(0, 8));
 		c.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 		c.add(dias, BorderLayout.NORTH);
-		c.add(Tema.desplazable(texto), BorderLayout.CENTER);
+		c.add(Desplazable.de(texto), BorderLayout.CENTER);
 		JPanel abajo = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 		abajo.add(copiar);
 		c.add(abajo, BorderLayout.SOUTH);

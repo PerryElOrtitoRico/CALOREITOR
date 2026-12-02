@@ -1,6 +1,6 @@
 package com.caloreitor.escritorio.comidas;
 
-import com.caloreitor.escritorio.tema.Tema;
+import com.caloreitor.escritorio.Desplazable;
 import com.caloreitor.app.logica.Busqueda;
 import com.caloreitor.app.logica.Busqueda.Resultado;
 import com.caloreitor.app.logica.Parseo;
@@ -11,7 +11,8 @@ import com.caloreitor.app.modelo.ItemReceta;
 import com.caloreitor.app.modelo.Receta;
 import com.caloreitor.escritorio.Sesion;
 import com.caloreitor.app.logica.Textos;
-import com.caloreitor.escritorio.tema.Colores;
+import com.francos.ui.Paleta;
+import com.francos.ui.TemaFrancOS;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -83,7 +84,7 @@ public final class BuscadorRapido {
 		JPanel contenido = new JPanel(new BorderLayout(0, 8));
 		contenido.setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 		contenido.add(campo, BorderLayout.NORTH);
-		JScrollPane scroll = Tema.desplazable(lista);
+		JScrollPane scroll = Desplazable.de(lista);
 		scroll.setPreferredSize(new Dimension(460, 280));
 		contenido.add(scroll, BorderLayout.CENTER);
 		contenido.add(abajo, BorderLayout.SOUTH);
@@ -173,7 +174,7 @@ public final class BuscadorRapido {
 		} else {
 			OptionalDouble g = Parseo.gramos(gramos.getText());
 			if (g.isEmpty()) {
-				estado.setForeground(Colores.de("error"));
+				estado.setForeground(TemaFrancOS.color(Paleta.Estado.ERROR));
 				estado.setText(Textos.GRAMOS_INVALIDOS);
 				return;
 			}
@@ -198,7 +199,7 @@ public final class BuscadorRapido {
 	}
 
 	private void terminarAlta(Consumo c) {
-		estado.setForeground(Colores.de("secundario"));
+		estado.setForeground(TemaFrancOS.color(Paleta.Neutro.SECUNDARIO));
 		estado.setText("Agregado: " + (c.recetaNombre() != null ? c.recetaNombre() : c.items().get(0).nombre()));
 		// el alimento creado ahora también se encuentra
 		busqueda = new Busqueda(sesion.todosLosAlimentos(), sesion.repo().recetas(), sesion.consumosRecientes());

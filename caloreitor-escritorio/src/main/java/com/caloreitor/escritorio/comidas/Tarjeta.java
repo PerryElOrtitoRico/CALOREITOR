@@ -5,7 +5,8 @@ import com.caloreitor.app.logica.Textos;
 import com.caloreitor.app.modelo.Consumo;
 import com.caloreitor.app.modelo.Item;
 import com.caloreitor.app.modelo.Macros;
-import com.caloreitor.escritorio.tema.Colores;
+import com.francos.ui.Paleta;
+import com.francos.ui.TemaFrancOS;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Cursor;
@@ -35,14 +36,14 @@ public final class Tarjeta {
 	public static JPanel nueva(String nombre, Macros total) {
 		JPanel t = new JPanel();
 		t.setLayout(new BoxLayout(t, BoxLayout.Y_AXIS));
-		t.setBackground(Colores.de("campo"));
-		t.setBorder(BorderFactory.createLineBorder(Colores.de("borde")));
+		t.setBackground(TemaFrancOS.color(Paleta.Neutro.CONTENIDO));
+		t.setBorder(BorderFactory.createLineBorder(TemaFrancOS.color(Paleta.Neutro.LINEA)));
 		JLabel n = new JLabel(nombre);
 		n.putClientProperty("FlatLaf.styleClass", "h3");
 		JLabel k = new JLabel(String.valueOf(Math.round(total.kcal())));
 		k.putClientProperty("FlatLaf.styleClass", "h3");
 		JPanel cab = fila(n, gris("P " + Math.round(total.proteinas()) + " · C " + Math.round(total.carbohidratos()) + " · G " + Math.round(total.grasas())), k, 10);
-		cab.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Colores.de("borde")), cab.getBorder()));
+		cab.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TemaFrancOS.color(Paleta.Neutro.LINEA)), cab.getBorder()));
 		t.add(cab);
 		return t;
 	}
@@ -61,7 +62,7 @@ public final class Tarjeta {
 			@Override
 			public void mouseEntered(MouseEvent e) {
 				r.setOpaque(true);
-				r.setBackground(Colores.de("barra"));
+				r.setBackground(TemaFrancOS.color(Paleta.Neutro.FILA_ALTERNADA));
 				r.repaint();
 			}
 
@@ -78,7 +79,7 @@ public final class Tarjeta {
 	public static JPanel pie(JPanel tarjeta) {
 		JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 2, 2));
 		p.setOpaque(false);
-		p.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, Colores.de("borde")));
+		p.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, TemaFrancOS.color(Paleta.Neutro.LINEA)));
 		p.setAlignmentX(Component.LEFT_ALIGNMENT);
 		tarjeta.add(p);
 		return p;
@@ -88,7 +89,7 @@ public final class Tarjeta {
 	public static JButton accion(String texto, Runnable alClic) {
 		JButton b = new JButton(texto.toUpperCase(java.util.Locale.forLanguageTag("es")));
 		b.putClientProperty("JButton.buttonType", "borderless");
-		b.setForeground(Colores.de("foco"));
+		b.setForeground(TemaFrancOS.acento().texto());
 		b.setFont(b.getFont().deriveFont(java.awt.Font.BOLD));
 		b.addActionListener(e -> alClic.run());
 		return b;
@@ -127,7 +128,7 @@ public final class Tarjeta {
 
 	private static JLabel gris(String t) {
 		JLabel l = new JLabel(t);
-		l.setForeground(Colores.de("secundario"));
+		l.setForeground(TemaFrancOS.color(Paleta.Neutro.SECUNDARIO));
 		return l;
 	}
 
