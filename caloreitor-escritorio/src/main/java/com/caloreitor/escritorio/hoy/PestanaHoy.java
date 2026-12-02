@@ -10,21 +10,21 @@ import com.caloreitor.escritorio.Sesion;
 import com.caloreitor.app.logica.Textos;
 import com.caloreitor.escritorio.comidas.BuscadorRapido;
 import com.francos.ui.App;
+import com.francos.ui.EstadoVacio;
 import com.francos.ui.Paleta;
 import com.francos.ui.TemaFrancOS;
 import java.awt.BorderLayout;
-import java.awt.FlowLayout;
+import java.awt.CardLayout;
 import java.awt.GridLayout;
 import java.awt.Window;
 import java.util.List;
 import java.util.Optional;
 import javax.swing.BorderFactory;
-import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-/** Resumen del día de hoy: kcal y macros contra el objetivo, entrenamiento y acceso rápido a agregar comida. */
+/** Resumen del día de hoy: kcal y macros contra el objetivo y entrenamiento; sin datos personales, un estado vacío que lleva a Configuración. */
 public final class PestanaHoy extends JPanel {
 	private final Sesion sesion;
 	private final Runnable alCambiar;
@@ -34,28 +34,23 @@ public final class PestanaHoy extends JPanel {
 	private final MedioCirculo gras = new MedioCirculo("Grasas", "g", Paleta.vivo(App.AJEDRECEITOR, TemaFrancOS.oscuro()));
 	private final JLabel modo = new JLabel(" ");
 	private final JLabel entrenamiento = new JLabel(" ");
-	private final JLabel aviso = new JLabel(" ");
-	private final JButton agregar = new JButton();
+	private final CardLayout cartas = new CardLayout();
 	private String proximaComida;
 
-	/** alCambiar se llama después de agregar algo, para que la ventana refresque todas las pestañas. */
-	public PestanaHoy(Sesion sesion, Runnable alCambiar) {
-		super(new BorderLayout(0, 12));
+	/** alCambiar se llama después de agregar algo, para que la ventana refresque todas las secciones; irAConfiguracion lo usa el estado vacío. */
+	public PestanaHoy(Sesion sesion, Runnable alCambiar, Runnable irAConfiguracion) {
 		this.sesion = sesion;
 		this.alCambiar = alCambiar;
-		setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
+		setLayout(cartas);
+		JPanel datos = new JPanel(new BorderLayout(0, 12));
+		datos.setBorder(BorderFactory.createEmptyBorder(16, 16, 16, 16));
 		JPanel circulos = new JPanel(new GridLayout(1, 4, 8, 0));
 		circulos.setOpaque(false);
 		for (MedioCirculo m : List.of(kcal, prot, carb, gras)) circulos.add(m);
 		JPanel texto = new JPanel(new GridLayout(0, 1, 0, 4));
 		texto.setOpaque(false);
-		aviso.setForeground(TemaFrancOS.color(Paleta.Estado.ERROR));
 		texto.add(modo);
 		texto.add(entrenamiento);
-		texto.add(aviso);
-		JPanel boton = new JPanel(new FlowLayout(FlowLayout.LEFT));
-		boton.setOpaque(false);
-		boton.add(agregar);
 		JPanel centro = new JPanel(new BorderLayout(0, 12));
 		centro.setOpaque(false);
 		centro.add(circulos, BorderLayout.NORTH);
@@ -64,12 +59,23 @@ public final class PestanaHoy extends JPanel {
 		arriba.setOpaque(false);
 		arriba.add(texto, BorderLayout.NORTH);
 		centro.add(arriba, BorderLayout.CENTER);
-		add(centro, BorderLayout.CENTER);
-		add(boton, BorderLayout.SOUTH);
-		agregar.addActionListener(e -> {
-			Window v = SwingUtilities.getWindowAncestor(this);
-			BuscadorRapido.abrir(v, sesion, sesion.hoy(), proximaComida, alCambiar);
-		});
+		datos.add(centro, BorderLayout.CENTER);
+		add(datos, "datos");
+		add(new EstadoVacio("Todavía no cargaste tus datos",
+				"CALOREITOR calcula cuántas calorías y macros te tocan por día con tu peso, altura, edad y actividad. "
+						+ "Cargalos una vez y acá vas a ver cuánto llevás comido hoy.",
+				"Completar mis datos", irAConfiguracion), "vacio");
+	}
+
+	/** Abre el buscador para agregar a la próxima comida de hoy (la acción principal de la ventana). */
+	public void agregar() {
+		Window v = SwingUtilities.getWindowAncestor(this);
+		BuscadorRapido.abrir(v, sesion, sesion.hoy(), proximaComida, alCambiar);
+	}
+
+	/** Texto del botón de agregar: «Agregar a almuerzo». Vale después de refrescar. */
+	public String textoAgregar() {
+		return "Agregar a " + proximaComida.toLowerCase();
 	}
 
 	public void refrescar() {
@@ -84,7 +90,7 @@ public final class PestanaHoy extends JPanel {
 		prot.valores(comido.proteinas(), o.proteinas());
 		carb.valores(comido.carbohidratos(), o.carbohidratos());
 		gras.valores(comido.grasas(), o.grasas());
-		aviso.setText(obj.isEmpty() ? Textos.SIN_DATOS_PERSONALES : " ");
+		cartas.show(this, obj.isEmpty() ? "vacio" : "datos");
 		modo.setText(cfg.modo() == Modo.AUTOMATICO ? "Objetivo automático" : "Objetivo manual");
 
 		var e = Asignacion.para(sesion.hoy(), cfg.semana(), sesion.planes());
@@ -100,6 +106,5 @@ public final class PestanaHoy extends JPanel {
 		for (String c : comidas) {
 			if (consumos.stream().noneMatch(x -> c.equals(x.comida()))) { proximaComida = c; break; }
 		}
-		agregar.setText("Agregar a " + proximaComida.toLowerCase());
 	}
 }

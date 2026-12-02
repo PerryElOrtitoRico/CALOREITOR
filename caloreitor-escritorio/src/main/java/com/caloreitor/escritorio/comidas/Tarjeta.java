@@ -39,9 +39,9 @@ public final class Tarjeta {
 		t.setBackground(TemaFrancOS.color(Paleta.Neutro.CONTENIDO));
 		t.setBorder(BorderFactory.createLineBorder(TemaFrancOS.color(Paleta.Neutro.LINEA)));
 		JLabel n = new JLabel(nombre);
-		n.putClientProperty("FlatLaf.styleClass", "h3");
+		n.setFont(TemaFrancOS.letra(14f, java.awt.Font.BOLD));
 		JLabel k = new JLabel(String.valueOf(Math.round(total.kcal())));
-		k.putClientProperty("FlatLaf.styleClass", "h3");
+		k.setFont(TemaFrancOS.letra(14f, java.awt.Font.BOLD));
 		JPanel cab = fila(n, gris("P " + Math.round(total.proteinas()) + " · C " + Math.round(total.carbohidratos()) + " · G " + Math.round(total.grasas())), k, 10);
 		cab.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, TemaFrancOS.color(Paleta.Neutro.LINEA)), cab.getBorder()));
 		t.add(cab);

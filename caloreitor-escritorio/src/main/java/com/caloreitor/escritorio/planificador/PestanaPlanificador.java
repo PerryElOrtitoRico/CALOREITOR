@@ -130,7 +130,7 @@ public final class PestanaPlanificador extends JPanel {
 		Objetivo obj = plan.objetivos().get(f.toString());
 		Macros planeado = planificador().planeado(plan, f.toString());
 		JLabel cab = new JLabel(DIA.format(f) + (f.equals(sesion.hoy()) ? "  (hoy)" : ""));
-		cab.putClientProperty("FlatLaf.styleClass", "h3");
+		cab.setFont(TemaFrancOS.letra(14f, java.awt.Font.BOLD));
 		JLabel resumen = new JLabel(obj == null ? "Sin objetivo: " + Textos.SIN_DATOS_PERSONALES
 				: "Objetivo " + texto(obj.macros()) + "   ·   Planeado " + texto(planeado) + "   ·   " + faltaSobra(Cuentas.faltaSobra(obj.macros(), planeado)));
 		resumen.setForeground(TemaFrancOS.color(Paleta.Neutro.SECUNDARIO));

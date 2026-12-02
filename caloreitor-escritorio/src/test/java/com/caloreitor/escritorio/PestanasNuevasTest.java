@@ -44,6 +44,9 @@ class PestanasNuevasTest {
 		recetas.refrescar();
 		var alimentos = new PestanaAlimentos(s, nada);
 		alimentos.refrescar();
+		var hoy = new com.caloreitor.escritorio.hoy.PestanaHoy(s, nada, nada);
+		hoy.refrescar();
+		assertTrue(hoy.textoAgregar().startsWith("Agregar a "));
 		var config = new PestanaConfiguracion(s, AjustesLocales.abrir(dir.resolve("a.properties")), nada);
 		config.refrescar();
 		assertTrue(plani.getComponentCount() > 0 && recetas.getComponentCount() > 0 && alimentos.getComponentCount() > 0 && config.getComponentCount() > 0);
